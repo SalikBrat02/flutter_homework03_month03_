@@ -2,44 +2,40 @@ import 'package:flutter/material.dart';
 import 'package:flutter_figma_1/add/add_toDo_Page.dart';
 import 'package:flutter_figma_1/add/settings_page.dart';
 import 'package:flutter_figma_1/add/todo.dart';
-
+import 'package:flutter_figma_1/data/todo_repository.dart';
 
 class MyHomePage extends StatefulWidget {
   final bool isDark;
+  final TodoRepository repo;
   final Function(bool) onThemeChanged;
 
   const MyHomePage({
+    required this.repo,
     super.key,
     required this.isDark,
     required this.onThemeChanged,
   });
-
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  final List<Todo> todos = [
-    Todo(id: 1, title: 'Сделать домашнее задание', date: DateTime.now()),
-    Todo(id: 2, title: 'Сделать домашнее задание', date: DateTime.now()),
-    Todo(id: 3, title: 'Сделать домашнее задание', date: DateTime.now()),
-  ];
+  List<Todo> get todos => widget.repo.getTodos();
 
   void toggle(int i) {
     setState(() => todos[i].isDone = !todos[i].isDone);
   }
 
   void addTodo(String title) {
-    setState(() {
-      todos.add(
-        Todo(
-          id: DateTime.now().millisecondsSinceEpoch,
-          title: title,
-          date: DateTime.now(),
-        ),
-      );
-    });
+    widget.repo.addTodo(
+      Todo(
+        id: DateTime.now().millisecondsSinceEpoch,
+        title: title,
+        date: DateTime.now(),
+      ),
+    );
+    setState(() {});
   }
 
   String formatTime(DateTime d) {
@@ -52,18 +48,28 @@ class _MyHomePageState extends State<MyHomePage> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-       appBar: AppBar(
-    backgroundColor: scheme.surface, 
-    elevation: 0,
-    title: Text('Мои задачи'), 
-    centerTitle: true,
-    actions: [
-      IconButton(
-        icon: const Icon(Icons.settings),
-        onPressed: () { Navigator.push(context, MaterialPageRoute(builder: (_)=>SettingsPage(isDark: widget.isDark, onChanged: widget.onThemeChanged)));},
+      appBar: AppBar(
+        backgroundColor: scheme.surface,
+        elevation: 0,
+        title: Text('Мои задачи'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => SettingsPage(
+                    isDark: widget.isDark,
+                    onChanged: widget.onThemeChanged,
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
       ),
-    ],
-  ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -91,11 +97,16 @@ class _MyHomePageState extends State<MyHomePage> {
                             decoration: BoxDecoration(
                               border: Border.all(color: Colors.white, width: 2),
                               borderRadius: BorderRadius.circular(4),
-                              color: t.isDone ? Colors.white : Colors.transparent,
+                              color: t.isDone
+                                  ? Colors.white
+                                  : Colors.transparent,
                             ),
                             child: t.isDone
-                                ? const Icon(Icons.check,
-                                    size: 14, color: Colors.blue)
+                                ? const Icon(
+                                    Icons.check,
+                                    size: 14,
+                                    color: Colors.blue,
+                                  )
                                 : null,
                           ),
                           const SizedBox(width: 12),
@@ -114,7 +125,9 @@ class _MyHomePageState extends State<MyHomePage> {
                           Text(
                             formatTime(t.date),
                             style: const TextStyle(
-                                color: Colors.white70, fontSize: 12),
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
                           ),
                         ],
                       ),
@@ -128,15 +141,19 @@ class _MyHomePageState extends State<MyHomePage> {
               height: 48,
               child: ElevatedButton(
                 onPressed: () async {
-                  final result = await Navigator.push(
+                  final saved = await Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => AddPage()),
+                    MaterialPageRoute(
+                      builder: (_) => AddPage(repo: widget.repo),
+                    ),
                   );
-                  if (result != null) addTodo(result);
+                  if (saved == true) {
+                    setState(() {});
+                  }
                 },
                 child: const Text('+  Добавить задачу'),
               ),
-            )
+            ),
           ],
         ),
       ),

@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_figma_1/home/homePage.dart';
+import 'data/app_database.dart';
+import 'data/todo_repository.dart';
 
+void main() {
+  final db = AppDatabase();
+  final repo = TodoRepository(db);
 
-void main() => runApp(const MyApp());
-
+  runApp(MyApp(repo: repo));
+}
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+  final TodoRepository repo;
+
+  const MyApp({super.key, required this.repo});
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -16,9 +23,7 @@ class _MyAppState extends State<MyApp> {
   bool isDarkTheme = false;
 
   void changeTheme(bool value) {
-    setState(() {
-      isDarkTheme = value;
-    });
+    setState(() => isDarkTheme = value);
   }
 
   @override
@@ -28,7 +33,11 @@ class _MyAppState extends State<MyApp> {
       theme: ThemeData.light(),
       darkTheme: ThemeData.dark(),
       themeMode: isDarkTheme ? ThemeMode.dark : ThemeMode.light,
-      home: MyHomePage(onThemeChanged: changeTheme, isDark: isDarkTheme),
+      home: MyHomePage(
+        isDark: isDarkTheme,
+        onThemeChanged: changeTheme,
+        repo: widget.repo,
+      ),
     );
   }
 }
